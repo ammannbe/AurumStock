@@ -92,12 +92,19 @@ The project can fetch external market data using these environment variables:
 - `METALPRICE_BASE_URL` (optional override)
 - `EXCHANGE_RATE_BASE_URL` (optional override)
 - `METALPRICE_FETCH_INTERVAL` (`daily` or `hourly`, defaults to `daily`)
+- `METALPRICE_FREE_PLAN_FROM` (optional date `YYYY-MM-DD`, see below)
 
 Set them in `.env` if you want live rates and prices.
 
 `METALPRICE_FETCH_INTERVAL=hourly` records one price snapshot per material per hour instead of
 per day. It needs roughly 720 MetalpriceAPI requests per month, which exceeds the free plan's
 100 requests per month, so keep it on `daily` unless a paid plan is active.
+
+`METALPRICE_FREE_PLAN_FROM=2027-09-01` switches to the free plan by itself: from that day on (app timezone) prices are
+fetched once a day whatever `METALPRICE_FETCH_INTERVAL` says, a failed request is not retried, and a second run on the
+same day is skipped (`ddev artisan app:fetch-stock-prices --force` fetches anyway). The scheduler reads the date on every
+tick, so nothing has to be changed on the day. A value that is set but not a valid date counts as "already started".
+Historical imports (`--from`/`--to`) are separate requests and not limited by this.
 
 ### Fetching market data
 

@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use App\Support\MetalpriceApiPlan;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -13,7 +14,8 @@ class Kernel extends ConsoleKernel
 
         $stockPrices = $schedule->command('app:fetch-stock-prices')->withoutOverlapping();
 
-        config('services.metalpriceapi.interval') === 'hourly'
+        // schedule() runs on every scheduler tick, so METALPRICE_FREE_PLAN_FROM takes effect by itself.
+        MetalpriceApiPlan::interval() === 'hourly'
             ? $stockPrices->hourly()
             : $stockPrices->daily();
     }

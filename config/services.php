@@ -45,6 +45,9 @@ return [
         'key' => env('METALPRICE_API_KEY'),
         // Hourly needs a paid plan: ~720 requests/month exceeds the free tier's 100.
         'interval' => env('METALPRICE_FETCH_INTERVAL', 'daily'),
+        // Date (YYYY-MM-DD, app timezone) the free plan starts: from then on one request per day, whatever the
+        // interval says, and no retries (see App\Support\MetalpriceApiPlan).
+        'free_plan_from' => env('METALPRICE_FREE_PLAN_FROM'),
     ],
 
 ];

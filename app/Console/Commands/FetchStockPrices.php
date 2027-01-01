@@ -5,13 +5,14 @@ namespace App\Console\Commands;
 use App\Enums\Material;
 use App\Models\StockPrice;
 use App\Models\StockPriceHistory;
+use App\Support\MetalpriceApiPlan;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 
 class FetchStockPrices extends Command
 {
-    protected $signature = 'app:fetch-stock-prices {--provider=} {--from=} {--to=} {--interval=}';
+    protected $signature = 'app:fetch-stock-prices {--provider=} {--from=} {--to=} {--interval=} {--force : Fetch again although the free plan already fetched today}';
 
     protected $description = 'Fetch stock prices for materials from MetalpriceAPI, optionally for a historical date range.';
 
@@ -24,6 +25,13 @@ class FetchStockPrices extends Command
             return $this->fetchHistoricalRange($from, $to);
         }
 
+        // Free plan: one request per day, so a second run on the same day (manual or by the scheduler) is skipped.
+        if (! $this->option('force') && MetalpriceApiPlan::freePlanStarted() && StockPrice::where('fetched_at', '>=', now()->startOfDay())->exists()) {
+            $this->info('Free plan: prices were already fetched today; skipping (use --force to fetch anyway).');
+
+            return Command::SUCCESS;
+        }
+
         $this->info('Fetching metal prices using configured provider (MetalpriceAPI expected).');
 
         $baseUrl = config('services.metalpriceapi.base_url');
@@ -32,8 +40,9 @@ class FetchStockPrices extends Command
         $mapping = Material::symbolMap(true);
         $symbols = implode(',', array_map(fn ($m) => 'X'.$m, $mapping));
 
+        // A retry would use up another request of the free plan.
         $response = Http::timeout(15)
-            ->retry(2, 200)
+            ->retry(MetalpriceApiPlan::freePlanStarted() ? 0 : 2, 200)
             ->withHeaders(array_filter([
                 'Authorization' => $apiKey ? "Bearer {$apiKey}" : null,
             ]))->get($baseUrl, [
@@ -88,7 +97,7 @@ class FetchStockPrices extends Command
      */
     protected function historyBucket(): Carbon
     {
-        $interval = $this->option('interval') ?? config('services.metalpriceapi.interval', 'daily');
+        $interval = $this->option('interval') ?? MetalpriceApiPlan::interval();
 
         return $interval === 'hourly' ? now()->startOfHour() : now()->startOfDay();
     }
