@@ -16,6 +16,7 @@ use Filament\Forms\Contracts\HasForms;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -90,6 +91,10 @@ class Profile extends Page implements HasForms
 
         return $schema
             ->components([
+                // The provider's picture (App\Auth\OidcAvatar), read-only: it is changed in the AccountManager.
+                View::make('filament.profile-avatar')
+                    ->viewData(['user' => $this->profileUser()])
+                    ->visible($linked),
                 TextInput::make('name')
                     ->required()
                     ->maxLength(255),

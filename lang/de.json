@@ -299,5 +299,8 @@
   "Unlink from :provider": "Von :provider lösen",
   "You do not have access to this app.": "Du hast keinen Zugang zu dieser App.",
   "You then sign in with :provider only: your password is removed and your other devices are signed out.": "Danach meldest du dich nur noch mit :provider an: Dein Passwort wird entfernt und deine anderen Geräte werden abgemeldet.",
-  "Your e-mail address must be verified with the sign-in provider.": "Deine E-Mail-Adresse muss beim Anmeldedienst bestätigt sein."
+  "Your e-mail address must be verified with the sign-in provider.": "Deine E-Mail-Adresse muss beim Anmeldedienst bestätigt sein.",
+  "Profile picture": "Profilbild",
+  "You change it in the AccountManager.": "Du änderst es im AccountManager.",
+  "You can add one in the AccountManager.": "Du kannst eines im AccountManager hinzufügen."
 }

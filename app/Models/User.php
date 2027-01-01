@@ -3,10 +3,12 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Auth\OidcAvatar;
 use App\Enums\Currency;
 use App\Observers\UserObserver;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasAvatar;
 use Filament\Panel;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -23,9 +25,9 @@ use Laravel\Passport\HasApiTokens;
  * @method static \Database\Factories\UserFactory factory(...$parameters)
  */
 #[Fillable(['name', 'email', 'password', 'notes', 'two_factor_enabled', 'passkey_enabled', 'is_admin', 'preferred_currency', 'preferred_locale'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'avatar_url'])]
 #[ObservedBy(UserObserver::class)]
-class User extends Authenticatable implements FilamentUser, HasLocalePreference, OAuthenticatable
+class User extends Authenticatable implements FilamentUser, HasAvatar, HasLocalePreference, OAuthenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -57,6 +59,23 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
     public function isLinkedToOidc(): bool
     {
         return $this->oidc_sub !== null;
+    }
+
+    /**
+     * Profile picture from the OIDC provider (set on every OIDC sign-in, never through forms). Checked again
+     * against the current issuer host, so changing AUTH_OIDC_ISSUER never shows an old picture of another host.
+     */
+    public function avatarUrl(): ?string
+    {
+        return $this->isLinkedToOidc() ? OidcAvatar::accept($this->avatar_url) : null;
+    }
+
+    /**
+     * User menu of both panels; without a picture Filament shows the initials (the default avatar provider).
+     */
+    public function getFilamentAvatarUrl(): ?string
+    {
+        return $this->avatarUrl();
     }
 
     /**

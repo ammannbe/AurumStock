@@ -299,5 +299,8 @@
   "Unlink from :provider": "Unlink from :provider",
   "You do not have access to this app.": "You do not have access to this app.",
   "You then sign in with :provider only: your password is removed and your other devices are signed out.": "You then sign in with :provider only: your password is removed and your other devices are signed out.",
-  "Your e-mail address must be verified with the sign-in provider.": "Your e-mail address must be verified with the sign-in provider."
+  "Your e-mail address must be verified with the sign-in provider.": "Your e-mail address must be verified with the sign-in provider.",
+  "Profile picture": "Profile picture",
+  "You change it in the AccountManager.": "You change it in the AccountManager.",
+  "You can add one in the AccountManager.": "You can add one in the AccountManager."
 }
