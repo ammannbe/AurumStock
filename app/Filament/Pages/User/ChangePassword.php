@@ -30,6 +30,16 @@ class ChangePassword extends Page implements HasForms
      */
     public ?array $data = [];
 
+    /**
+     * Accounts linked to the OIDC sign-in have no password (App\Auth\OidcAccount); unlinking in the profile sets one.
+     */
+    public static function canAccess(): bool
+    {
+        $user = Auth::user();
+
+        return $user instanceof User && ! $user->isLinkedToOidc();
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('Change Password');

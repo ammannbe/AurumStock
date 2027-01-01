@@ -8,6 +8,11 @@ use Laravel\Mcp\Server\Registrar;
 use Laravel\Passport\Client;
 use Laravel\Passport\ClientRepository;
 use Laravel\Passport\Passport;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\AbstractProvider;
+use Laravel\Socialite\Two\User as SocialiteUser;
+use Mockery\MockInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
 use Tests\TestCase;
 
 /*
@@ -102,4 +107,86 @@ function mcpConnect(User $user, ?array $permissions = null): Client
     Passport::actingAs($user, [Registrar::OAUTH_SCOPE], 'api', $client);
 
     return $client;
+}
+
+/*
+| OpenID Connect login (port of RecipeManager's MocksOidcProvider): a Socialite mock, never a real provider.
+| oidcReturns() sets the identity of the next callback; oidcCallback() does the same and returns the callback URL.
+*/
+
+/**
+ * @param  array<string, mixed>  $config
+ */
+function oidcEnable(array $config = []): void
+{
+    config([
+        'login.oidc.enabled' => true,
+        'login.oidc.label' => 'Pocket ID',
+        ...$config,
+    ]);
+}
+
+/**
+ * Identity "sub-123", holder@example.com, verified.
+ *
+ * @param  array<string, mixed>  $claims
+ */
+function oidcIdentity(array $claims = []): SocialiteUser
+{
+    $claims = [
+        'sub' => 'sub-123',
+        'email' => 'holder@example.com',
+        'email_verified' => true,
+        'name' => 'Gold Holder',
+        ...$claims,
+    ];
+
+    return (new SocialiteUser)->setRaw($claims)->map([
+        'id' => $claims['sub'],
+        'email' => $claims['email'],
+        'name' => $claims['name'],
+        'nickname' => null,
+    ]);
+}
+
+/**
+ * One mock per test (the container is fresh per test). Without an identity, user() throws like a provider error.
+ */
+function oidcProvider(): MockInterface
+{
+    if (app()->bound('tests.oidc.provider')) {
+        return app('tests.oidc.provider');
+    }
+
+    $provider = Mockery::mock(AbstractProvider::class);
+    $provider->shouldReceive('redirectUrl')->andReturnSelf();
+    $provider->shouldReceive('scopes')->andReturnSelf();
+    $provider->shouldReceive('redirect')->andReturn(new SymfonyRedirectResponse('https://id.example.test/authorize'));
+    $provider->shouldReceive('user')->andReturnUsing(fn () => app()->bound('tests.oidc.identity')
+        ? app('tests.oidc.identity')
+        : throw new RuntimeException('Invalid state.'));
+
+    Socialite::shouldReceive('driver')->with('oidc')->andReturn($provider);
+    app()->instance('tests.oidc.provider', $provider);
+
+    return $provider;
+}
+
+/**
+ * @param  array<string, mixed>  $claims
+ */
+function oidcReturns(array $claims = []): void
+{
+    oidcProvider();
+    app()->instance('tests.oidc.identity', oidcIdentity($claims));
+}
+
+/**
+ * @param  array<string, mixed>  $claims
+ */
+function oidcCallback(array $claims = []): string
+{
+    oidcReturns($claims);
+
+    return route('oidc.callback');
 }

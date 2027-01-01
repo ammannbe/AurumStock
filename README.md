@@ -46,6 +46,7 @@ ddev <custom command>
 - Stock price history tracking
 - User profile preferences (currency and locale)
 - Filament user panel authentication (`/app/login`)
+- Optional SSO login via OpenID Connect (e.g. Pocket ID) for both panels
 
 ## Installation and Update
 
@@ -148,8 +149,30 @@ Scheduler cron entry:
 ## Authentication
 
 - Root path `/` redirects to `/app/login`.
-- Application access is handled by Filament user panel auth.
+- Application access is handled by Filament auth: user panel `/app/login`, admin panel `/admin/login` (admins only).
 - Legacy Laravel auth routes such as `/login` and `/register` are intentionally unavailable.
+
+### Optional SSO login (OpenID Connect)
+
+Any OpenID Connect provider works (e.g. [Pocket ID](https://pocket-id.org/)). Register a client at the provider with
+the redirect URI `https://<host>/auth/oidc/callback`, then set in `.env`:
+
+- `AUTH_OIDC_ENABLED` (`false` by default)
+- `AUTH_OIDC_ISSUER`, `AUTH_OIDC_CLIENT_ID`, `AUTH_OIDC_CLIENT_SECRET`
+- `AUTH_OIDC_LABEL` (optional button name; empty: the application name of a Pocket ID provider, otherwise "SSO")
+- `AUTH_OIDC_ENTRY_URL` (optional target of the user panel's button, e.g. an account portal that grants access first)
+- `AUTH_OIDC_SIGNUP_URL` (optional "No … account yet?" link)
+- `AUTH_OIDC_REGISTRATION` (`true` by default: unknown provider users get a member account on their first sign-in)
+- `AUTH_OIDC_REQUIRED_GROUP` (optional: only users with this value in the `groups` claim may sign in)
+- `AUTH_OIDC_NUDGE`, `AUTH_OIDC_NUDGE_DAYS` (optional banner offering unlinked users to link the sign-in; show it
+  again n days after "Later", `0`: never)
+- `AUTH_LOCAL_ENABLED` (`true` by default; `false` hides the password form and allows password logins for admins
+  only, reachable with `?local=1`)
+
+Existing accounts are linked on the first SSO sign-in with the same e-mail address (only if the provider marks it
+verified) or from the profile. Linked accounts sign in with the provider only (their password is removed). Keep at
+least one admin unlinked as emergency access. `php artisan users:unlink-oidc <email>` unlinks an account and sets a
+new password.
 
 ## MCP (AI import)
 
@@ -221,6 +244,7 @@ ddev composer phpstan
 - Laravel 13
 - Filament 5
 - Laravel Passport + Laravel MCP
+- Laravel Socialite (OpenID Connect)
 - Livewire 4
 - DDEV
 - MariaDB

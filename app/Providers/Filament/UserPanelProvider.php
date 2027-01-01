@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\Login;
 use App\Http\Middleware\ApplyUserLocale;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -10,7 +11,9 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -26,7 +29,18 @@ class UserPanelProvider extends PanelProvider
             ->default()
             ->id('user')
             ->path('app')
-            ->login()
+            // Shared with the other panel: OIDC button, local login switch, linked accounts (App\Filament\Auth\Login).
+            ->login(Login::class)
+            // "Sign in with …" (AUTH_OIDC_ENABLED) above the password form.
+            ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
+                fn (): View => view('filament.oidc-login-button'),
+            )
+            // Offers unlinked users to link the OIDC sign-in (AUTH_OIDC_NUDGE).
+            ->renderHook(
+                PanelsRenderHook::CONTENT_START,
+                fn (): View => view('filament.oidc-nudge'),
+            )
             ->colors([
                 'primary' => Color::Amber,
             ])
