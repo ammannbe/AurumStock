@@ -33,6 +33,17 @@ class UserFactory extends Factory
     }
 
     /**
+     * Linked to the OpenID Connect sign-in: such accounts have no password (App\Auth\OidcAccount).
+     */
+    public function linked(?string $sub = null): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'oidc_sub' => $sub ?? 'sub-'.Str::random(12),
+            'password' => null,
+        ]);
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

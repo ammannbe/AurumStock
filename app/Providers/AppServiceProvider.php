@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Auth\OidcProvider;
 use App\Console\Kernel;
 use App\Filament\Resources\ProductResource\Pages\ListProducts;
 use App\Support\SwissGermanTranslationLoader;
@@ -19,12 +20,14 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Mcp\Server\Registrar;
 use Laravel\Passport\Passport;
+use SocialiteProviders\Manager\SocialiteWasCalled;
 use Symfony\Component\HttpFoundation\Response;
 
 class AppServiceProvider extends ServiceProvider
@@ -59,6 +62,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('mcp', fn (Request $request): Limit => Limit::perMinute(60)->by('mcp|'.$request->ip()));
 
         $this->configurePassport();
+
+        // Optional OpenID Connect login (config/login.php); also checks iss, aud/azp and exp of the ID token.
+        Event::listen(function (SocialiteWasCalled $event): void {
+            $event->extendSocialite('oidc', OidcProvider::class);
+        });
 
         // Panel assets: sources in resources/filament, published to public/{js,css}/app by filament:assets.
         FilamentAsset::register([

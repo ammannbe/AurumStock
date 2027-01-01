@@ -35,6 +35,15 @@ return [
         ],
     ],
 
+    // OpenID Connect login (config/login.php, App\Auth\OidcProvider). The redirect URI is /auth/oidc/callback.
+    'oidc' => [
+        'base_url' => env('AUTH_OIDC_ISSUER'),
+        'client_id' => env('AUTH_OIDC_CLIENT_ID'),
+        'client_secret' => env('AUTH_OIDC_CLIENT_SECRET'),
+        'redirect' => env('AUTH_OIDC_REDIRECT_URI'),
+        'verify_jwt' => true,
+    ],
+
     'exchangerate' => [
         'base_url' => env('EXCHANGE_RATE_BASE_URL', 'https://v6.exchangerate-api.com/v6'),
         'key' => env('EXCHANGE_RATE_API_KEY'),
