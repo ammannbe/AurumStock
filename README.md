@@ -172,7 +172,8 @@ the redirect URI `https://<host>/auth/oidc/callback`, then set in `.env`:
 Existing accounts are linked on the first SSO sign-in with the same e-mail address (only if the provider marks it
 verified) or from the profile. Linked accounts sign in with the provider only (their password is removed). Keep at
 least one admin unlinked as emergency access. `php artisan users:unlink-oidc <email>` unlinks an account and sets a
-new password.
+new password. The provider's profile picture (`picture` claim, only from the issuer's host) is shown in both panels
+and refreshed on every SSO sign-in.
 
 ## MCP (AI import)
 

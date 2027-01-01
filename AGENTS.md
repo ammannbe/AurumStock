@@ -118,6 +118,14 @@ no households, entitlements or AccountManager reporting here).
   "Later" posts to `/auth/oidc/nudge/dismiss` and stores `users.oidc_nudge_dismissed_at`.
 * Label (`App\Auth\OidcLabel`): `AUTH_OIDC_LABEL`, otherwise Pocket ID's application name from
   `<issuer>/api/application-configuration` (cached a day, a failure an hour), otherwise "SSO".
+* Profile picture: `users.avatar_url` = the `picture` claim (`getRaw()`, the package maps no avatar), set by
+  `OidcLogin::resolve()` on every sign-in/link, null when missing; `OidcAvatar::accept()` keeps only `https://` URLs
+  on the host of `AUTH_OIDC_ISSUER`, max. 2048 chars; `OidcAccount::unlink()` clears it; not fillable, hidden.
+  `User::avatarUrl()`/`getFilamentAvatarUrl()` (linked accounts only). Shown in the user menu of both panels and on
+  the profile ("Profile picture", read-only, hint "AccountManager" without link: Aurum has no AccountManager URL)
+  through the override `resources/views/vendor/filament-panels/components/avatar/user.blade.php` (no referrer, lazy,
+  empty alt, `onerror` → initials). Never stored or fetched server-side; the panels send no CSP. Never for other
+  people. Tests `OidcAvatarTest`.
 * Way back: `ddev artisan users:unlink-oidc {emails*} {--all}` unlinks and asks for a new password per account
   (interactive only; the app has no "Forgot password").
 * Local test: Pocket ID of the AccountManager DDEV project (see its `AGENTS.md`); set the `AUTH_OIDC_*` values in
