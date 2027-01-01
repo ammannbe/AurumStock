@@ -74,6 +74,9 @@ class AppServiceProvider extends ServiceProvider
             fn (): Htmlable => new HtmlString(Vite::withEntryPoints(['resources/js/pdf-thumbnails.js'])->toHtml()),
         );
 
+        // Favicon set of the generator (npm run favicon), also in the login pages of both panels.
+        FilamentView::registerRenderHook(PanelsRenderHook::HEAD_END, fn (): View => view('partials.favicon'));
+
         FilamentColor::register([
             'gold' => Color::Amber,
             'silver' => Color::Slate,

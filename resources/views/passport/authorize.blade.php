@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ __('Authorize :client', ['client' => $client->name]) }} - {{ config('app.name') }}</title>
-    <link rel="icon" href="{{ asset('favicon.ico') }}">
+    @include('partials.favicon')
     <script>
         (function () {
             var theme = localStorage.getItem('theme');
